@@ -1,18 +1,19 @@
+
 const fs = require('node:fs');
 const path = require('node:path');
 
 const projectRoot = path.join(__dirname, '..');
-const sourceFile = path.join(projectRoot, 'src', 'index.js');
-const outputDirectory = path.join(projectRoot, 'dist');
-const outputFile = path.join(outputDirectory, 'index.js');
+const source = path.join(projectRoot, 'public');
+const output = path.join(projectRoot, 'dist');
 
-if (!fs.existsSync(sourceFile)) {
-    console.error(`Build failed: source file not found: ${sourceFile}`);
-    process.exit(1);
+if (!fs.existsSync(source)) {
+    throw new Error('Public directory not found!');
 }
 
-fs.mkdirSync(outputDirectory, { recursive: true });
-fs.copyFileSync(sourceFile, outputFile);
+fs.rmSync(output, { recursive: true, force: true });
+fs.mkdirSync(output, { recursive: true });
 
-console.log('Build completed successfully.');
-console.log(`Output: ${path.relative(projectRoot, outputFile)}`);
+fs.cpSync(source, output, { recursive: true });
+
+console.log('Website build completed successfully!');
+console.log('Output directory: dist/');
